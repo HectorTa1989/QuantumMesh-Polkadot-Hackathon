@@ -29,109 +29,57 @@
 ```mermaid
 
 graph TB
-
-    subgraph “Client Layer”
-
+    subgraph client["Client Layer"]
         WEB[Web App<br/>Next.js]
-
         MOBILE[Mobile App<br/>React Native]
-
         SDK[TypeScript SDK]
-
     end
-
-    subgraph “API Gateway”
-
+    subgraph api["API Gateway"]
         GW[GraphQL Gateway<br/>Apollo Server]
-
         AUTH[Auth Service<br/>JWT + Web3]
-
     end
-
-    subgraph “Core Services”
-
+    subgraph core["Core Services"]
         MSG[Message Service<br/>Rust]
-
         CRYPTO[Quantum Crypto<br/>liboqs]
-
         P2P[P2P Network<br/>libp2p]
-
         WEBRTC[WebRTC Server<br/>mediasoup]
-
     end
-
-    subgraph “Blockchain Layer”
-
+    subgraph blockchain["Blockchain Layer"]
         SUBSTRATE[Substrate Node]
-
         PALLET[QuantumMesh Pallet]
-
         INK[ink! Smart Contracts]
-
     end
-
-    subgraph “Storage Layer”
-
+    subgraph storage["Storage Layer"]
         IPFS[IPFS Network]
-
         REDIS[Redis Cache]
-
         PG[PostgreSQL]
-
     end
-
-    subgraph “External Services”
-
+    subgraph external["External Services"]
         POLAR[Polar.sh<br/>Payments]
-
         NETLIFY[Netlify<br/>Frontend]
-
         FLY[Fly.io<br/>Backend]
-
     end
-
     WEB --> GW
-
     MOBILE --> GW
-
     SDK --> GW
-
     GW --> AUTH
-
     GW --> MSG
-
     MSG --> CRYPTO
-
     MSG --> P2P
-
     MSG --> WEBRTC
-
     MSG --> SUBSTRATE
-
     SUBSTRATE --> PALLET
-
     PALLET --> INK
-
     MSG --> IPFS
-
     MSG --> REDIS
-
     MSG --> PG
-
     GW --> POLAR
-
     WEB -.-> NETLIFY
-
     GW -.-> FLY
-
     style WEB fill:#61DAFB
-
     style MOBILE fill:#61DAFB
-
     style SUBSTRATE fill:#E6007A
-
     style CRYPTO fill:#FF6B6B
-
     style POLAR fill:#4ECDC4
 
 ```
