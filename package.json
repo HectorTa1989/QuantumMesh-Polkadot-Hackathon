@@ -1,0 +1,95 @@
+{
+
+  “name”: “quantummesh”,
+
+  “version”: “1.0.0”,
+
+  “private”: true,
+
+  “description”: “Quantum-Resistant Decentralized Communication Network”,
+
+  “author”: “HectorTa1989 <hector@quantummesh.network>”,
+
+  “license”: “MIT”,
+
+  “workspaces”: [
+
+    “apps/*”,
+
+    “packages/*”,
+
+    “services/*”
+
+  ],
+
+  “scripts”: {
+
+    “dev”: “turbo run dev”,
+
+    “build”: “turbo run build”,
+
+    “test”: “turbo run test”,
+
+    “lint”: “turbo run lint”,
+
+    “format”: “prettier --write \”**/*.{ts,tsx,md,json,yml,yaml}\”“,
+
+    “clean”: “turbo run clean && rm -rf node_modules”,
+
+    “docker:up”: “docker-compose up -d”,
+
+    “docker:down”: “docker-compose down”,
+
+    “docker:logs”: “docker-compose logs -f”,
+
+    “substrate:build”: “cd substrate && cargo build --release”,
+
+    “substrate:run”: “cd substrate && ./target/release/node-template --dev”,
+
+    “deploy:netlify”: “cd apps/web && npm run build && netlify deploy --prod”,
+
+    “deploy:fly”: “cd services/gateway && fly deploy”,
+
+    “generate:types”: “graphql-codegen”,
+
+    “db:migrate”: “prisma migrate dev”,
+
+    “db:push”: “prisma db push”,
+
+    “db:seed”: “prisma db seed”
+
+  },
+
+  “devDependencies”: {
+
+    “@graphql-codegen/cli”: “^5.0.0”,
+
+    “@graphql-codegen/typescript”: “^4.0.1”,
+
+    “@graphql-codegen/typescript-operations”: “^4.0.1”,
+
+    “@graphql-codegen/typescript-react-apollo”: “^4.1.0”,
+
+    “@types/node”: “^20.10.0”,
+
+    “eslint”: “^8.54.0”,
+
+    “prettier”: “^3.1.0”,
+
+    “prisma”: “^5.7.0”,
+
+    “turbo”: “^1.11.0”,
+
+    “typescript”: “^5.3.0”
+
+  },
+
+  “engines”: {
+
+    “node”: “>=18.0.0”,
+
+    “npm”: “>=9.0.0”
+
+  }
+
+}

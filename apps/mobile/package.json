@@ -1,0 +1,131 @@
+{
+
+  “name”: “@quantummesh/mobile”,
+
+  “version”: “1.0.0”,
+
+  “private”: true,
+
+  “scripts”: {
+
+    “android”: “react-native run-android”,
+
+    “ios”: “react-native run-ios”,
+
+    “start”: “react-native start”,
+
+    “test”: “jest”,
+
+    “lint”: “eslint . --ext .js,.jsx,.ts,.tsx”,
+
+    “pod-install”: “cd ios && pod install”,
+
+    “clean”: “cd android && ./gradlew clean && cd ../ios && xcodebuild clean”
+
+  },
+
+  “dependencies”: {
+
+    “@apollo/client”: “^3.8.8”,
+
+    “@react-native-async-storage/async-storage”: “^1.21.0”,
+
+    “@react-native-community/netinfo”: “^11.2.1”,
+
+    “@react-navigation/bottom-tabs”: “^6.5.11”,
+
+    “@react-navigation/native”: “^6.1.9”,
+
+    “@react-navigation/native-stack”: “^6.9.17”,
+
+    “@shopify/react-native-skia”: “^0.1.221”,
+
+    “@walletconnect/react-native-compat”: “^2.10.5”,
+
+    “@web3modal/wagmi-react-native”: “^1.0.0”,
+
+    “ethers”: “^6.9.0”,
+
+    “react”: “18.2.0”,
+
+    “react-native”: “0.73.1”,
+
+    “react-native-biometrics”: “^3.0.1”,
+
+    “react-native-blob-util”: “^0.19.6”,
+
+    “react-native-crypto”: “^2.2.0”,
+
+    “react-native-encrypted-storage”: “^4.0.3”,
+
+    “react-native-fs”: “^2.20.0”,
+
+    “react-native-gesture-handler”: “^2.14.0”,
+
+    “react-native-get-random-values”: “^1.10.0”,
+
+    “react-native-keychain”: “^8.1.2”,
+
+    “react-native-linear-gradient”: “^2.8.3”,
+
+    “react-native-notifications”: “^5.1.0”,
+
+    “react-native-reanimated”: “^3.6.1”,
+
+    “react-native-safe-area-context”: “^4.8.2”,
+
+    “react-native-screens”: “^3.29.0”,
+
+    “react-native-svg”: “^14.1.0”,
+
+    “react-native-vector-icons”: “^10.0.3”,
+
+    “react-native-webrtc”: “^118.0.1”,
+
+    “react-native-webview”: “^13.6.4”,
+
+    “socket.io-client”: “^4.5.4”,
+
+    “viem”: “^1.21.4”,
+
+    “wagmi”: “^1.4.7”,
+
+    “zustand”: “^4.4.7”
+
+  },
+
+  “devDependencies”: {
+
+    “@babel/core”: “^7.23.6”,
+
+    “@babel/preset-env”: “^7.23.6”,
+
+    “@babel/runtime”: “^7.23.6”,
+
+    “@react-native/eslint-config”: “^0.73.1”,
+
+    “@react-native/metro-config”: “^0.73.2”,
+
+    “@react-native/typescript-config”: “^0.73.1”,
+
+    “@types/react”: “^18.2.45”,
+
+    “@types/react-native”: “^0.72.8”,
+
+    “babel-jest”: “^29.7.0”,
+
+    “eslint”: “^8.54.0”,
+
+    “jest”: “^29.7.0”,
+
+    “metro-react-native-babel-preset”: “^0.77.0”,
+
+    “react-native-dotenv”: “^3.4.9”,
+
+    “react-test-renderer”: “18.2.0”,
+
+    “typescript”: “^5.3.3”
+
+  }
+
+}

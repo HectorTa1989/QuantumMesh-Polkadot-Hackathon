@@ -1,0 +1,137 @@
+# infrastructure/mobile-deployment.yml
+
+# Mobile app deployment configuration
+
+name: Mobile App Deployment
+
+env:
+
+  APP_NAME: QuantumMesh
+
+  BUNDLE_ID: network.quantummesh.mobile
+
+  ANDROID_PACKAGE: network.quantummesh.mobile
+
+ios:
+
+  deployment:
+
+    testflight:
+
+      enabled: true
+
+      beta_groups:
+
+        - internal-testers
+
+        - beta-users
+
+    app_store:
+
+      enabled: false
+
+      release_type: manual
+
+  signing:
+
+    team_id: ${APPLE_TEAM_ID}
+
+    certificate: ${IOS_CERTIFICATE}
+
+    provisioning_profile: ${IOS_PROVISIONING_PROFILE}
+
+  capabilities:
+
+    - push_notifications
+
+    - associated_domains
+
+    - app_groups
+
+    - keychain_sharing
+
+    - wallet
+
+android:
+
+  deployment:
+
+    internal_testing:
+
+      enabled: true
+
+      track: internal
+
+    google_play:
+
+      enabled: false
+
+      track: production
+
+      rollout_percentage: 10
+
+  signing:
+
+    keystore: ${ANDROID_KEYSTORE}
+
+    key_alias: ${ANDROID_KEY_ALIAS}
+
+    key_password: ${ANDROID_KEY_PASSWORD}
+
+  permissions:
+
+    - android.permission.INTERNET
+
+    - android.permission.CAMERA
+
+    - android.permission.USE_BIOMETRIC
+
+    - android.permission.VIBRATE
+
+    - android.permission.RECEIVE_BOOT_COMPLETED
+
+build:
+
+  commands:
+
+    pre_build:
+
+      - npm ci
+
+      - cd ios && pod install
+
+    ios:
+
+      - npx react-native bundle --platform ios --dev false --entry-file index.js
+
+      - xcodebuild -workspace ios/QuantumMesh.xcworkspace -scheme QuantumMesh archive
+
+    android:
+
+      - cd android && ./gradlew assembleRelease
+
+      - cd android && ./gradlew bundleRelease
+
+  environment:
+
+    NODE_ENV: production
+
+    API_URL: https://quantummesh-api.fly.dev
+
+    WS_URL: wss://quantummesh-api.fly.dev
+
+    SENTRY_DSN: ${SENTRY_DSN}
+
+codepush:
+
+  enabled: true
+
+  deployment_keys:
+
+    ios: ${CODEPUSH_IOS_KEY}
+
+    android: ${CODEPUSH_ANDROID_KEY}
+
+  mandatory: false
+
+  rollout_percentage: 25

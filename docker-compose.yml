@@ -1,0 +1,337 @@
+# docker-compose.yml
+
+# Docker Compose configuration for local development
+
+version: ‘3.8’
+
+services:
+
+  # PostgreSQL Database
+
+  postgres:
+
+    image: postgres:14-alpine
+
+    environment:
+
+      POSTGRES_DB: quantummesh
+
+      POSTGRES_USER: quantum
+
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quantum123}
+
+    ports:
+
+      - “5432:5432”
+
+    volumes:
+
+      - postgres_data:/var/lib/postgresql/data
+
+    networks:
+
+      - quantum-network
+
+  # Redis Cache
+
+  redis:
+
+    image: redis:7-alpine
+
+    command: redis-server --appendonly yes
+
+    ports:
+
+      - “6379:6379”
+
+    volumes:
+
+      - redis_data:/data
+
+    networks:
+
+      - quantum-network
+
+  # IPFS Node
+
+  ipfs:
+
+    image: ipfs/go-ipfs:latest
+
+    environment:
+
+      IPFS_PROFILE: server
+
+    ports:
+
+      - “4001:4001”
+
+      - “5001:5001”
+
+      - “8080:8080”
+
+    volumes:
+
+      - ipfs_data:/data/ipfs
+
+    networks:
+
+      - quantum-network
+
+  # Substrate Node
+
+  substrate:
+
+    build:
+
+      context: ./substrate
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - “9944:9944”
+
+      - “9933:9933”
+
+      - “30333:30333”
+
+    volumes:
+
+      - substrate_data:/data
+
+    command: >
+
+      --dev
+
+      --ws-external
+
+      --rpc-external
+
+      --rpc-cors=all
+
+    networks:
+
+      - quantum-network
+
+  # P2P Node
+
+    p2p-node:
+
+    build:
+
+      context: ./services/p2p-node
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - “7000:7000”
+
+      - “7001:7001”
+
+    environment:
+
+      RUST_LOG: info
+
+      LISTEN_ADDR: /ip4/0.0.0.0/tcp/7000
+
+    depends_on:
+
+      - redis
+
+      - postgres
+
+    networks:
+
+      - quantum-network
+
+  # GraphQL Gateway
+
+  gateway:
+
+    build:
+
+      context: ./services/gateway
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - “4000:4000”
+
+    environment:
+
+      NODE_ENV: development
+
+      PORT: 4000
+
+      DATABASE_URL: postgres://quantum:${DB_PASSWORD:-quantum123}@postgres:5432/quantummesh
+
+      REDIS_URL: redis://redis:6379
+
+      JWT_SECRET: ${JWT_SECRET:-your-jwt-secret}
+
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-your-refresh-secret}
+
+      SUBSTRATE_WS: ws://substrate:9944
+
+      IPFS_API: http://ipfs:5001
+
+    depends_on:
+
+      - postgres
+
+      - redis
+
+      - substrate
+
+      - ipfs
+
+    networks:
+
+      - quantum-network
+
+  # WebRTC Signaling Server
+
+  webrtc:
+
+    build:
+
+      context: ./services/webrtc
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - “3000:3000”
+
+      - “40000-40100:40000-40100/udp”
+
+    environment:
+
+      NODE_ENV: development
+
+      PORT: 3000
+
+      REDIS_URL: redis://redis:6379
+
+      ANNOUNCED_IP: ${WEBRTC_IP:-127.0.0.1}
+
+    depends_on:
+
+      - redis
+
+    networks:
+
+      - quantum-network
+
+  # Message Relay Service
+
+  relay:
+
+    build:
+
+      context: ./services/message-relay
+
+      dockerfile: Dockerfile
+
+    ports:
+
+      - “8000:8000”
+
+    environment:
+
+      RUST_LOG: info
+
+      DATABASE_URL: postgres://quantum:${DB_PASSWORD:-quantum123}@postgres:5432/quantummesh
+
+      REDIS_URL: redis://redis:6379
+
+      P2P_NODE: http://p2p-node:7001
+
+    depends_on:
+
+      - postgres
+
+      - redis
+
+      - p2p-node
+
+    networks:
+
+      - quantum-network
+
+  # Monitoring - Prometheus
+
+  prometheus:
+
+    image: prom/prometheus:latest
+
+    ports:
+
+      - “9090:9090”
+
+    volumes:
+
+      - ./infrastructure/prometheus.yml:/etc/prometheus/prometheus.yml
+
+      - prometheus_data:/prometheus
+
+    command:
+
+      - ‘--config.file=/etc/prometheus/prometheus.yml’
+
+      - ‘--storage.tsdb.path=/prometheus’
+
+    networks:
+
+      - quantum-network
+
+  # Monitoring - Grafana
+
+  grafana:
+
+    image: grafana/grafana:latest
+
+    ports:
+
+      - “3001:3000”
+
+    environment:
+
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+
+    volumes:
+
+      - grafana_data:/var/lib/grafana
+
+      - ./infrastructure/grafana/dashboards:/etc/grafana/provisioning/dashboards
+
+    depends_on:
+
+      - prometheus
+
+    networks:
+
+      - quantum-network
+
+volumes:
+
+  postgres_data:
+
+  redis_data:
+
+  ipfs_data:
+
+  substrate_data:
+
+  prometheus_data:
+
+  grafana_data:
+
+networks:
+
+  quantum-network:
+
+    driver: bridge
